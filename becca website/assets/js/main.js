@@ -91,9 +91,14 @@
       var services = data.getAll('service').join(', ') || 'Not specified';
       var endpoint = form.getAttribute('data-endpoint');
       if (endpoint) {
+        var btn = form.querySelector('[type="submit"]');
+        var label = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = 'Sending…'; }
+        form.classList.remove('is-sent', 'is-error');
         fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
           .then(function (r) { if (!r.ok) throw new Error(); form.classList.add('is-sent'); form.reset(); })
-          .catch(function () { alert('Sorry, something went wrong. Please email contact@wearebecca.com'); });
+          .catch(function () { form.classList.add('is-error'); })
+          .then(function () { if (btn) { btn.disabled = false; btn.innerHTML = label; } });
         return;
       }
       var body = [
