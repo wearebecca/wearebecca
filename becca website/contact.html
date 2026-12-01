@@ -61,7 +61,8 @@
         <li class="reveal"><small>Studio</small><strong>Dubai, United Arab Emirates</strong><p>Working with clients worldwide</p></li>
       </ul>
     </div>
-    <form class="form reveal" data-delay="1" data-contact-form novalidate>
+    <form class="form reveal" data-delay="1" data-contact-form data-endpoint="https://formspree.io/f/mwlogvdb" method="POST" action="https://formspree.io/f/mwlogvdb" novalidate>
+      <input type="hidden" name="_subject" value="New enquiry from wearebecca.com">
       <h2>Send us a message</h2>
       <p>Fill in the form and we’ll get back to you within 24 hours.</p>
       <div class="form-row">
@@ -73,7 +74,8 @@
       <div class="field"><label for="f-msg">Tell us about your project</label><textarea id="f-msg" name="message" required></textarea><span class="field__error">A few words about your project, please.</span></div>
       <button class="btn" type="submit">Send message <span class="arr" aria-hidden="true">&rarr;</span></button>
       <p class="form__note">Prefer email? Write to <a href="mailto:contact@wearebecca.com" style="text-decoration:underline">contact@wearebecca.com</a></p>
-      <p class="form__success" role="status">Thank you. Your email app should now be open with your message ready to send.</p>
+      <p class="form__success" role="status">Thank you, your message has been sent. We’ll be in touch within 24 hours.</p>
+      <p class="form__error" role="alert">Sorry, your message didn’t send. Please try again or email <a href="mailto:contact@wearebecca.com" style="text-decoration:underline">contact@wearebecca.com</a>.</p>
     </form>
   </div>
 </section>
