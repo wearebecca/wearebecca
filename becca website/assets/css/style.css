@@ -480,3 +480,8 @@ p:last-child { margin-bottom: 0; }
 .who__media { margin: 0; }
 .who__media img { width: 100%; max-width: 560px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
 @media (max-width: 900px) { .who { grid-template-columns: 1fr; } .who__media img { max-width: none; } }
+
+/* contact form status */
+.form__error { display: none; padding-top: 20px; font-size: .95rem; color: #9b3b2f; }
+.form.is-error .form__error { display: block; }
+.form [type="submit"][disabled] { opacity: .6; cursor: progress; }
