@@ -31,18 +31,32 @@
     });
   }
 
-  /* reveal on scroll */
-  var items = document.querySelectorAll('.reveal');
+  /* reveal on scroll: anything already on screen fades in straight away,
+     the rest as it scrolls into view, and nothing is ever left hidden */
+  var items = [].slice.call(document.querySelectorAll('.reveal'));
+  function show(el) { el.classList.add('is-in'); }
+  function inView(el) { var r = el.getBoundingClientRect(); return r.top < window.innerHeight * 0.95 && r.bottom > 0; }
+  requestAnimationFrame(function () {
+    items.forEach(function (el) { if (inView(el)) show(el); });
+  });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+        if (en.isIntersecting) { show(en.target); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
     items.forEach(function (el) { io.observe(el); });
-  } else {
-    items.forEach(function (el) { el.classList.add('is-in'); });
   }
+  /* backup for older phones: reveal on scroll position too */
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      items.forEach(function (el) { if (!el.classList.contains('is-in') && inView(el)) show(el); });
+      ticking = false;
+    });
+  }, { passive: true });
+  setTimeout(function () { items.forEach(function (el) { if (inView(el)) show(el); }); }, 1200);
 
   /* services page: highlight the section in view */
   var index = document.querySelectorAll('.svc-index a');
@@ -60,12 +74,19 @@
     document.querySelectorAll('.svc-block').forEach(function (b) { so.observe(b); });
   }
 
-  /* hero video: respect reduced motion, and keep it playing when visible */
+  /* hero video: muted, inline and looping so phones allow it to autoplay.
+     If a phone blocks autoplay (e.g. Low Power Mode), it starts on the first tap or scroll. */
   var heroVideo = document.querySelector('.hero-video__media, .hero__video');
   if (heroVideo) {
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (still && still.matches) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
-    else { var p = heroVideo.play(); if (p && p.catch) p.catch(function () {}); }
+    heroVideo.muted = true; heroVideo.defaultMuted = true;
+    heroVideo.setAttribute('muted', ''); heroVideo.setAttribute('playsinline', ''); heroVideo.setAttribute('webkit-playsinline', '');
+    var tryPlay = function () { var p = heroVideo.play(); if (p && p.catch) p.catch(function () {}); };
+    tryPlay();
+    heroVideo.addEventListener('loadeddata', tryPlay, { once: true });
+    heroVideo.addEventListener('canplay', tryPlay, { once: true });
+    var kick = function () { if (heroVideo.paused) tryPlay(); };
+    ['touchstart', 'scroll', 'click'].forEach(function (ev) { window.addEventListener(ev, kick, { passive: true, once: true }); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
   }
 
   /* footer year */
