@@ -386,9 +386,11 @@ p:last-child { margin-bottom: 0; }
 .reveal[data-delay="3"] { transition-delay: .3s; }
 .no-js .reveal { opacity: 1; transform: none; }
 
+/* phones with Reduce Motion on: no sliding or scrolling motion, just gentle fades */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .reveal { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+  .marquee__track { animation-duration: 70s; }
+  .reveal { transform: none; transition: opacity .9s ease; }
 }
 
 /* ---------- responsive ---------- */
